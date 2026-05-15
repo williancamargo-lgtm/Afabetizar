@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Missão Alfabeto - Foco e Aprendizado</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&display=swap');
+        
+        body { 
+            background-color: #f8fafc; 
+            font-family: 'Montserrat', sans-serif;
+            overflow-x: hidden;
+        }
+        
+        /* Cores de alto contraste para foco */
+        .mission-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border-bottom: 8px solid rgba(0,0,0,0.1);
+        }
+        
+        .mission-card:hover {
+            transform: translateY(-8px);
+            border-bottom: 8px solid rgba(0,0,0,0.2);
+        }
+
+        .btn-option {
+            background: #ffffff;
+            border: 4px solid #e2e8f0;
+            padding: 20px;
+            border-radius: 24px;
+            font-size: 2.5rem;
+            font-weight: 900;
+            cursor: pointer;
+            width: 100%;
+            max-width: 400px;
+            transition: all 0.2s;
+            color: #1e293b;
+        }
+
+        .btn-option:active { transform: scale(0.95); }
+        .btn-option.correct { background: #4ade80; border-color: #166534; color: white; }
+        .btn-option.wrong { background: #f87171; border-color: #991b1b; color: white; }
+
+        /* Timer visual discreto para TDAH (barra de progresso) */
+        .progress-bar {
+            height: 12px;
+            background: #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: #3b82f6;
+            transition: width 0.5s ease;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div id="app-container">
+        <!-- Tela de Início -->
+        <div id="home-screen" class="max-w-5xl mx-auto">
+            <header class="text-center mb-12">
+                <h1 class="text-6xl font-black text-slate-800 mb-4">MISSÃO LEITURA 🚀</h1>
+                <p class="text-2xl text-slate-600">Escolha seu nível e comece a aventura!</p>
+            </header>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Nível 1: Sons e Letras -->
+                <div onclick="startGame('l1')" class="mission-card bg-orange-400 p-8 rounded-[40px] text-white cursor-pointer">
+                    <div class="text-6xl mb-4">🔤</div>
+                    <h2 class="text-4xl font-black uppercase">Letras e Sons</h2>
+                    <p class="text-xl mt-2 font-medium opacity-90">Descubra qual letra começa cada palavra.</p>
+                </div>
+
+                <!-- Nível 2: Formando Palavras -->
+                <div onclick="startGame('l2')" class="mission-card bg-blue-500 p-8 rounded-[40px] text-white cursor-pointer">
+                    <div class="text-6xl mb-4">🧱</div>
+                    <h2 class="text-4xl font-black uppercase">Sílaba Mágica</h2>
+                    <p class="text-xl mt-2 font-medium opacity-90">Complete as palavras que estão faltando.</p>
+                </div>
+
+                <!-- Nível 3: Frases e Sentido -->
+                <div onclick="startGame('l3')" class="mission-card bg-purple-500 p-8 rounded-[40px] text-white cursor-pointer">
+                    <div class="text-6xl mb-4">📚</div>
+                    <h2 class="text-4xl font-black uppercase">Mestre das Frases</h2>
+                    <p class="text-xl mt-2 font-medium opacity-90">Leia a frase e escolha a imagem certa.</p>
+                </div>
+
+                <!-- Nível 4: Desafio Visual -->
+                <div onclick="startGame('l4')" class="mission-card bg-emerald-500 p-8 rounded-[40px] text-white cursor-pointer">
+                    <div class="text-6xl mb-4">🔍</div>
+                    <h2 class="text-4xl font-black uppercase">Palavra Escondida</h2>
+                    <p class="text-xl mt-2 font-medium opacity-90">Encontre o nome correto do objeto.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tela de Jogo Ativo -->
+        <div id="game-screen" class="hidden fixed inset-0 bg-white z-50 flex flex-col">
+            <header class="p-6 border-b-4 border-slate-100 flex justify-between items-center">
+                <div>
+                    <h3 id="current-level-name" class="text-2xl font-black text-slate-400 uppercase tracking-tighter">Nível</h3>
+                    <div class="progress-bar w-48 md:w-64 mt-2">
+                        <div id="progress-fill" class="progress-fill" style="width: 0%"></div>
+                    </div>
+                </div>
+                <button onclick="exitGame()" class="bg-slate-800 text-white px-8 py-3 rounded-full font-bold text-lg">PARAR</button>
+            </header>
+
+            <main class="flex-grow flex flex-col items-center justify-center p-6">
+                <div id="question-area" class="w-full max-w-4xl text-center">
+                    <!-- Conteúdo dinâmico -->
+                </div>
+            </main>
+        </div>
+
+        <!-- Tela de Vitória -->
+        <div id="victory-screen" class="hidden fixed inset-0 bg-yellow-400 z-[100] flex flex-col items-center justify-center text-center p-6">
+            <div class="text-[150px] animate-bounce">⭐</div>
+            <h2 class="text-7xl font-black text-slate-900 mb-4">VOCÊ CONSEGUIU!</h2>
+            <p class="text-3xl text-slate-800 font-bold mb-12">Você completou mais uma missão!</p>
+            <button onclick="exitGame()" class="bg-slate-900 text-white px-16 py-8 rounded-full text-4xl font-black shadow-2xl uppercase tracking-tighter">Continuar</button>
+        </div>
+    </div>
+
+    <script>
+        const levels = {
+            'l1': {
+                name: 'Letras e Sons',
+                questions: [
+                    { q: "Qual letra começa a palavra BOLA?", a: ["B", "P", "D"], c: "B" },
+                    { q: "Qual letra começa a palavra AMIGO?", a: ["E", "A", "O"], c: "A" },
+                    { q: "Qual letra começa a palavra DADO?", a: ["T", "B", "D"], c: "D" },
+                    { q: "Qual letra começa a palavra GATO?", a: ["C", "G", "J"], c: "G" },
+                    { q: "Qual letra começa a palavra SAPO?", a: ["S", "Z", "X"], c: "S" }
+                ]
+            },
+            'l2': {
+                name: 'Sílaba Mágica',
+                questions: [
+                    { q: "Complete: BA-NA-___", a: ["NA", "LA", "MA"], c: "NA" },
+                    { q: "Complete: CA-VA-___", a: ["LO", "BO", "PO"], c: "LO" },
+                    { q: "Complete: FO-___-TE", a: ["GUE", "CA", "MA"], c: "GUE" },
+                    { q: "Complete: ME-NI-___", a: ["NO", "MO", "DO"], c: "NO" },
+                    { q: "Complete: ES-CO-___", a: ["LA", "VA", "PA"], c: "LA" }
+                ]
+            },
+            'l3': {
+                name: 'Mestre das Frases',
+                questions: [
+                    { q: "O GATO BEBEU O...", a: ["LEITE", "PÃO", "SUCO"], c: "LEITE" },
+                    { q: "O MENINO JOGA...", a: ["BOLA", "CASA", "MESA"], c: "BOLA" },
+                    { q: "A MENINA ESTUDA NA...", a: ["ESCOLA", "PRAIA", "MATA"], c: "ESCOLA" },
+                    { q: "O SOL É MUITO...", a: ["QUENTE", "FRIO", "AZUL"], c: "QUENTE" },
+                    { q: "EU GOSTO DE COMER...", a: ["FRUTA", "PEDRA", "LÁPIS"], c: "FRUTA" }
+                ]
+            },
+            'l4': {
+                name: 'Palavra Escondida',
+                questions: [
+                    { q: "Qual é o nome certo?", a: ["BICICLETA", "BI-SI-CLE-TA", "BISICLETA"], c: "BICICLETA" },
+                    { q: "Qual é o nome certo?", a: ["PASSARINHO", "PAZARINHO", "PASARINHO"], c: "PASSARINHO" },
+                    { q: "Qual é o nome certo?", a: ["CHOCULATE", "CHOCOLATE", "XOCOLATE"], c: "CHOCOLATE" },
+                    { q: "Qual é o nome certo?", a: ["GELADEIRA", "JELADEIRA", "GELADERA"], c: "GELADEIRA" },
+                    { q: "Qual é o nome certo?", a: ["TELEFONE", "TELEFONI", "TELEFONY"], c: "TELEFONE" }
+                ]
+            }
+        };
+
+        let currentActiveLevel = null;
+        let currentIdx = 0;
+        let score = 0;
+
+        function startGame(levelId) {
+            currentActiveLevel = levels[levelId];
+            currentIdx = 0;
+            score = 0;
+            document.getElementById('home-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            document.getElementById('current-level-name').innerText = currentActiveLevel.name;
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const data = currentActiveLevel.questions[currentIdx];
+            const area = document.getElementById('question-area');
+            const progress = (currentIdx / currentActiveLevel.questions.length) * 100;
+            document.getElementById('progress-fill').style.width = progress + '%';
+
+            area.innerHTML = `
+                <div class="mb-12 animate-in fade-in duration-500">
+                    <h2 class="text-5xl md:text-7xl font-black text-slate-800 mb-8">${data.q}</h2>
+                    <div class="grid grid-cols-1 gap-4 items-center justify-items-center">
+                        ${data.a.map(opt => `
+                            <button onclick="checkAnswer('${opt}', '${data.c}', this)" class="btn-option">
+                                ${opt}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function checkAnswer(selected, correct, btn) {
+            const options = document.querySelectorAll('.btn-option');
+            options.forEach(b => b.disabled = true);
+
+            if (selected === correct) {
+                btn.classList.add('correct');
+                setTimeout(() => {
+                    currentIdx++;
+                    if (currentIdx < currentActiveLevel.questions.length) {
+                        renderQuestion();
+                    } else {
+                        showVictory();
+                    }
+                }, 800);
+            } else {
+                btn.classList.add('wrong');
+                setTimeout(() => {
+                    options.forEach(b => {
+                        b.disabled = false;
+                        b.classList.remove('wrong');
+                    });
+                }, 800);
+            }
+        }
+
+        function showVictory() {
+            document.getElementById('victory-screen').classList.remove('hidden');
+        }
+
+        function exitGame() {
+            document.getElementById('home-screen').classList.remove('hidden');
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('victory-screen').classList.add('hidden');
+        }
+
+        window.onload = () => {
+            // Adicionar animações suaves
+        };
+    </script>
+</body>
+</html>
